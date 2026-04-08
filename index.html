@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLIF.COM - Music Search</title>
+<style>
+body { margin:0; font-family: Arial; background:#0f172a; color:white; }
+header { background:#1e293b; padding:15px; display:flex; align-items:center; justify-content:space-between; }
+.logo { font-size:24px; font-weight:bold; }
+.profile { width:50px; height:50px; border-radius:50%; object-fit:cover; }
+.search-box { text-align:center; padding:20px; }
+input { width:60%; padding:12px; border-radius:10px; border:none; }
+button { padding:10px 15px; margin:5px; border:none; border-radius:10px; background:#38bdf8; cursor:pointer; }
+.results { padding:20px; }
+.song { background:#1e293b; margin-top:10px; padding:15px; border-radius:12px; }
+audio { width:100%; margin-top:10px; }
+.upload { text-align:center; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">CLIF.COM 🎵</div>
+<img src="profile.png" class="profile">
+</header>
+
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Search songs or artists...">
+<button onclick="searchMusic()">Search</button>
+</div>
+
+<div class="upload">
+<h3>Upload MP3</h3>
+<input type="file" id="uploadFile" accept="audio/mp3">
+<button onclick="uploadMP3()">Upload</button>
+</div>
+
+<div class="results" id="results"></div>
+
+<script>
+// Replace with real API later
+const API_URL = "https://itunes.apple.com/search?media=music&limit=10&term=";
+
+async function searchMusic() {
+    const query = document.getElementById('searchInput').value;
+    const resultsDiv = document.getElementById('results');
+    resultsDiv.innerHTML = "Searching...";
+
+    try {
+        const res = await fetch(API_URL + query);
+        const data = await res.json();
+
+        resultsDiv.innerHTML = "";
+
+        if (!data.results.length) {
+            resultsDiv.innerHTML = "No results found";
+            return;
+        }
+
+        data.results.forEach(song => {
+            const div = document.createElement('div');
+            div.className = 'song';
+
+            div.innerHTML = `
+                <strong>${song.trackName}</strong><br>
+                <small>${song.artistName}</small>
+                <audio controls src="${song.previewUrl}"></audio>
+                <br><br>
+                <a href="${song.previewUrl}" download>
+                    <button>Download MP3</button>
+                </a>
+            `;
+
+            resultsDiv.appendChild(div);
+        });
+
+    } catch (error) {
+        resultsDiv.innerHTML = "Error fetching music";
+    }
+}
+
+function uploadMP3() {
+    const file = document.getElementById('uploadFile').files[0];
+    if (!file) return alert("Select MP3 first");
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const div = document.createElement('div');
+        div.className = 'song';
+
+        div.innerHTML = `
+            <strong>${file.name}</strong>
+            <audio controls src="${e.target.result}"></audio>
+            <br>
+            <a href="${e.target.result}" download="${file.name}">
+                <button>Download</button>
+            </a>
+        `;
+
+        document.getElementById('results').prepend(div);
+    };
+
+    reader.readAsDataURL(file);
+}
+</script>
+
+</body>
+</html>
+
+/*
+IMPORTANT:
+1. Save your image as profile.png in the same folder as this file
+2. This uses iTunes API for real search results
+3. For full Tubidy-level features (YouTube MP3, millions songs), backend needed
+*/
